@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - EduNotesPro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="fw-bold">
+                <i class="fas fa-tachometer-alt me-3"></i>Dashboard
+            </h1>
+            <p class="text-muted">Welcome back, {{ user.username }}!</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="fw-bold">{{ total_uploads }}</h4>
+                            <p class="mb-0">Total Uploads</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-upload fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="fw-bold">{{ approved_uploads }}</h4>
+                            <p class="mb-0">Approved Notes</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="fw-bold">{{ total_downloads_received }}</h4>
+                            <p class="mb-0">Downloads Received</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-download fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="fw-bold">{{ total_uploads - approved_uploads }}</h4>
+                            <p class="mb-0">Pending Approval</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <a href="{{ url_for('upload_note') }}" class="btn btn-primary w-100">
+                                <i class="fas fa-upload me-2"></i>Upload New Note
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <a href="{{ url_for('view_notes') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-search me-2"></i>Browse Notes
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-user me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-pills mb-4" id="dashboardTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active btn-hover-effect" id="notes-tab" data-bs-toggle="pill" data-bs-target="#notes-content" type="button" role="tab" style="border-radius: 20px;">
+                        <i class="fas fa-file-alt me-2"></i>My Uploaded Notes
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link btn-hover-effect" id="downloads-tab" data-bs-toggle="pill" data-bs-target="#downloads-content" type="button" role="tab" style="border-radius: 20px;">
+                        <i class="fas fa-history me-2"></i>Download History
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link btn-hover-effect" id="ratings-tab" data-bs-toggle="pill" data-bs-target="#ratings-content" type="button" role="tab" style="border-radius: 20px;">
+                        <i class="fas fa-star me-2"></i>My Reviews & Ratings
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Contents -->
+            <div class="tab-content" id="dashboardTabsContent">
+                <!-- My Uploaded Notes Tab -->
+                <div class="tab-pane fade show active" id="notes-content" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-white">
+                                <i class="fas fa-file-alt me-2"></i>Uploaded Notes
+                            </h5>
+                            <span class="badge bg-light text-dark">{{ user_notes|length }} notes</span>
+                        </div>
+                        <div class="card-body">
+                            {% if user_notes %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Subject</th>
+                                            <th>Semester</th>
+                                            <th>Status</th>
+                                            <th>Downloads</th>
+                                            <th>Upload Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for note in user_notes %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ note.title }}</strong>
+                                                {% if note.description %}
+                                                <br><small class="text-muted">{{ note.description[:50] }}{% if note.description|length > 50 %}...{% endif %}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ note.subject.name if note.subject else 'General' }}</td>
+                                            <td>
+                                                <span class="badge bg-secondary">Sem {{ note.semester }}</span>
+                                            </td>
+                                            <td>
+                                                {% if note.is_approved %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Approved
+                                                </span>
+                                                {% elif note.is_rejected %}
+                                                <span class="badge bg-danger" data-bs-toggle="popover" data-bs-trigger="hover" data-bs-placement="top" title="Rejection Reason" data-bs-content="{{ note.rejection_reason or 'No feedback provided by admin.' }}" style="cursor: help;">
+                                                    <i class="fas fa-times-circle me-1"></i>Rejected <i class="fas fa-info-circle ms-1" style="font-size: 0.85em;"></i>
+                                                </span>
+                                                {% else %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-clock me-1"></i>Pending
+                                                </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">{{ note.download_count }}</span>
+                                            </td>
+                                            <td>
+                                                <small>{{ note.upload_date.strftime('%d %b %Y') }}</small>
+                                            </td>
+                                            <td>
+                                                {% if not note.is_rejected %}
+                                                <a href="{{ url_for('note_detail', note_id=note.id) }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-file-plus text-muted display-4 mb-3"></i>
+                                <h5 class="text-muted">No notes uploaded yet</h5>
+                                <p class="text-muted">Start sharing your knowledge by uploading your first note!</p>
+                                <a href="{{ url_for('upload_note') }}" class="btn btn-primary">
+                                    <i class="fas fa-upload me-2"></i>Upload Your First Note
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download History Tab -->
+                <div class="tab-pane fade" id="downloads-content" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-white">
+                                <i class="fas fa-history me-2"></i>Download History
+                            </h5>
+                            <span class="badge bg-light text-dark">{{ user_downloads|length }} downloads</span>
+                        </div>
+                        <div class="card-body">
+                            {% if user_downloads %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Note Title</th>
+                                            <th>Subject</th>
+                                            <th>Author</th>
+                                            <th>Download Date</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for download in user_downloads %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ download.note.title }}</strong>
+                                            </td>
+                                            <td>{{ download.note.subject.name if download.note.subject else 'General' }}</td>
+                                            <td>{{ download.note.author.username if download.note.author else 'Anonymous' }}</td>
+                                            <td>
+                                                <small>{{ download.download_date.strftime('%d %b %Y at %I:%M %p') }}</small>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('note_detail', note_id=download.note_id) }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye me-1"></i>View Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-download text-muted display-4 mb-3"></i>
+                                <h5 class="text-muted">No downloads yet</h5>
+                                <p class="text-muted">Explore the note repository to download study materials.</p>
+                                <a href="{{ url_for('view_notes') }}" class="btn btn-primary">
+                                    <i class="fas fa-search me-2"></i>Browse Notes
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews & Ratings Tab -->
+                <div class="tab-pane fade" id="ratings-content" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-white">
+                                <i class="fas fa-star me-2"></i>My Reviews & Ratings
+                            </h5>
+                            <span class="badge bg-light text-dark">{{ user_ratings|length }} ratings</span>
+                        </div>
+                        <div class="card-body">
+                            {% if user_ratings %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Note Title</th>
+                                            <th>Rating Score</th>
+                                            <th>Date Given</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for rating in user_ratings %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ rating.note.title }}</strong>
+                                            </td>
+                                            <td>
+                                                <div class="text-warning">
+                                                    {% for i in range(1, 6) %}
+                                                        {% if i <= rating.score %}
+                                                            <i class="fas fa-star"></i>
+                                                        {% else %}
+                                                            <i class="far fa-star text-muted"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    <span class="text-muted ms-1">({{ rating.score }}/5)</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <small>{{ rating.created_at.strftime('%d %b %Y') }}</small>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('note_detail', note_id=rating.note_id) }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye me-1"></i>View Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-star-half-alt text-muted display-4 mb-3"></i>
+                                <h5 class="text-muted">No reviews submitted yet</h5>
+                                <p class="text-muted">You can submit star ratings on details page of downloaded notes.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
